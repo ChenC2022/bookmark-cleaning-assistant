@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书签清理助手测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .test-button:hover {
+            background: #5a6fd8;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 书签清理助手测试页面</h1>
+        
+        <div class="test-section">
+            <h3>📋 测试步骤</h3>
+            <ol>
+                <li>确保插件已安装并启用</li>
+                <li>点击Chrome工具栏中的插件图标</li>
+                <li>观察页面右侧是否出现侧边栏</li>
+                <li>如果侧边栏出现，测试其功能</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 调试信息</h3>
+            <div class="status">
+                <strong>页面URL:</strong> <span id="pageUrl"></span>
+            </div>
+            <div class="status">
+                <strong>插件状态:</strong> <span id="pluginStatus">检查中...</span>
+            </div>
+            <div class="status">
+                <strong>控制台日志:</strong> 请按F12打开开发者工具查看Console标签页
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 手动测试</h3>
+            <p>如果点击插件图标没有反应，可以尝试以下操作：</p>
+            <button class="test-button" onclick="testSidebar()">测试侧边栏功能</button>
+            <button class="test-button" onclick="checkPlugin()">检查插件状态</button>
+            <button class="test-button" onclick="reloadPage()">刷新页面</button>
+        </div>
+
+        <div class="test-section">
+            <h3>❓ 常见问题</h3>
+            <ul>
+                <li><strong>侧边栏不显示:</strong> 检查浏览器控制台是否有错误信息</li>
+                <li><strong>插件图标无反应:</strong> 确认插件已正确安装并启用</li>
+                <li><strong>权限问题:</strong> 确认已授予书签访问权限</li>
+                <li><strong>编码问题:</strong> 已通过动态CSS加载解决</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 显示页面URL
+        document.getElementById('pageUrl').textContent = window.location.href;
+
+        // 检查插件状态
+        function checkPlugin() {
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                document.getElementById('pluginStatus').textContent = 'Chrome扩展API可用';
+                console.log('Chrome扩展API可用');
+            } else {
+                document.getElementById('pluginStatus').textContent = 'Chrome扩展API不可用';
+                console.log('Chrome扩展API不可用');
+            }
+        }
+
+        // 测试侧边栏功能
+        function testSidebar() {
+            console.log('手动测试侧边栏功能');
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                chrome.runtime.sendMessage({ action: 'testSidebar' }, (response) => {
+                    console.log('测试响应:', response);
+                });
+            } else {
+                alert('Chrome扩展API不可用');
+            }
+        }
+
+        // 刷新页面
+        function reloadPage() {
+            window.location.reload();
+        }
+
+        // 页面加载时检查插件状态
+        window.addEventListener('load', checkPlugin);
+    </script>
+</body>
+</html>
+
+
