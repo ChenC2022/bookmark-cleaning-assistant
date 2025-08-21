@@ -365,7 +365,7 @@ function isSpecialProtocol(protocol) {
 
 async function checkNetworkAccess(url) {
     return new Promise((resolve) => {
-        const timeout = setTimeout(() => resolve(false), 5000);
+        const timeout = setTimeout(() => resolve(false), 15000);
         
         fetch(url, { method: 'HEAD', mode: 'no-cors' })
             .then(() => {
