@@ -347,6 +347,62 @@ if (window.bookmarkSidebarInstance) {
     color: #333;
 }
 
+/* 设置选项 */
+.settings-options {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.settings-options h4 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    color: #333;
+}
+
+.setting-option {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+}
+
+.setting-option:hover {
+    background: #e9ecef;
+}
+
+.setting-option span {
+    font-size: 14px;
+    color: #333;
+    font-weight: 500;
+}
+
+.timeout-input {
+    width: 80px;
+    padding: 6px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    background: white;
+}
+
+.timeout-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.setting-option small {
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+}
+
 .btn-primary {
     background: #667eea;
     color: white;
@@ -605,6 +661,17 @@ if (window.bookmarkSidebarInstance) {
                     </div>
                 </div>
 
+                <div class="settings-options">
+                    <h4>检测设置</h4>
+                    <div class="option-group">
+                        <label class="setting-option">
+                            <span>⏱️ 超时时间 (秒):</span>
+                            <input type="number" id="timeoutInput" min="5" max="60" value="15" class="timeout-input">
+                            <small>建议范围: 5-60秒，默认15秒</small>
+                        </label>
+                    </div>
+                </div>
+
                 <div class="progress-container" style="display: none;">
                     <div class="progress-bar">
                         <div class="progress-fill"></div>
@@ -700,6 +767,18 @@ if (window.bookmarkSidebarInstance) {
         // 清理按钮
         document.getElementById('cleanBtn').addEventListener('click', () => {
             this.cleanInvalidBookmarks();
+        });
+
+        // 超时时间输入框验证
+        document.getElementById('timeoutInput').addEventListener('input', (e) => {
+            let value = parseInt(e.target.value);
+            if (isNaN(value)) {
+                e.target.value = 15;
+            } else if (value < 5) {
+                e.target.value = 5;
+            } else if (value > 60) {
+                e.target.value = 60;
+            }
         });
     }
 
@@ -1054,8 +1133,23 @@ if (window.bookmarkSidebarInstance) {
             console.log(`总共获取到 ${uniqueBookmarks.length} 个书签`);
             this.updateStat('totalCount', uniqueBookmarks.length);
             
+            // 获取用户设置的超时时间
+            const timeoutInput = document.getElementById('timeoutInput');
+            let timeoutSeconds = parseInt(timeoutInput.value) || 15;
+            
+            // 验证超时时间范围
+            if (timeoutSeconds < 5) {
+                timeoutSeconds = 5;
+                timeoutInput.value = 5;
+            } else if (timeoutSeconds > 60) {
+                timeoutSeconds = 60;
+                timeoutInput.value = 60;
+            }
+            
+            console.log(`使用超时时间: ${timeoutSeconds}秒`);
+            
             // 检测书签有效性
-            await this.checkBookmarksValidity(uniqueBookmarks);
+            await this.checkBookmarksValidity(uniqueBookmarks, timeoutSeconds);
             
             // 更新界面
             this.updateUI();
@@ -1072,7 +1166,7 @@ if (window.bookmarkSidebarInstance) {
     /**
      * 检测书签有效性
      */
-    async checkBookmarksValidity(bookmarks) {
+    async checkBookmarksValidity(bookmarks, timeoutSeconds = 15) {
         this.invalidBookmarks = [];
         this.privateBookmarks = [];
         this.validBookmarks = [];
@@ -1090,7 +1184,7 @@ if (window.bookmarkSidebarInstance) {
             this.updateProgress(progress, `检测中... ${Math.round(progress)}%`);
             
             // 并行检测当前批次
-            const promises = batch.map(bookmark => this.checkBookmarkValidity(bookmark));
+            const promises = batch.map(bookmark => this.checkBookmarkValidity(bookmark, timeoutSeconds));
             await Promise.all(promises);
             
             // 添加小延迟
@@ -1101,11 +1195,12 @@ if (window.bookmarkSidebarInstance) {
     /**
      * 检测单个书签的有效性
      */
-    async checkBookmarkValidity(bookmark) {
+    async checkBookmarkValidity(bookmark, timeoutSeconds = 15) {
         try {
             const response = await chrome.runtime.sendMessage({
                 action: 'checkBookmarkValidity',
-                url: bookmark.url
+                url: bookmark.url,
+                timeout: timeoutSeconds * 1000 // 转换为毫秒
             });
             
             if (response.success) {

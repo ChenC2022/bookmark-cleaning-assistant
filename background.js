@@ -129,7 +129,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             return true;
             
         case 'checkBookmarkValidity':
-            handleCheckBookmarkValidity(request.url, sendResponse);
+            handleCheckBookmarkValidity(request.url, request.timeout, sendResponse);
             return true;
             
         case 'deleteBookmark':
@@ -307,7 +307,7 @@ function moveBookmarks(bookmarkIds, folderId, sendResponse) {
     moveNext(0);
 }
 
-async function handleCheckBookmarkValidity(url, sendResponse) {
+async function handleCheckBookmarkValidity(url, timeout, sendResponse) {
     try {
         const urlObj = new URL(url);
         const hostname = urlObj.hostname;
@@ -322,7 +322,7 @@ async function handleCheckBookmarkValidity(url, sendResponse) {
             return;
         }
         
-        const isValid = await checkNetworkAccess(url);
+        const isValid = await checkNetworkAccess(url, timeout);
         sendResponse({ success: true, isValid, isPrivate: false });
         
     } catch (error) {
@@ -363,9 +363,9 @@ function isSpecialProtocol(protocol) {
     return specialProtocols.includes(protocol);
 }
 
-async function checkNetworkAccess(url) {
+async function checkNetworkAccess(url, timeoutMs = 15000) {
     return new Promise((resolve) => {
-        const timeout = setTimeout(() => resolve(false), 15000);
+        const timeout = setTimeout(() => resolve(false), timeoutMs);
         
         fetch(url, { method: 'HEAD', mode: 'no-cors' })
             .then(() => {
